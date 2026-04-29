@@ -1,179 +1,256 @@
+'use client';
+
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { supabase } from '@/lib/supabase';
 
-export default function Impact() {
+export default function ImpactPage() {
+  const [stories, setStories] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchStories() {
+      try {
+        const { data, error } = await supabase
+          .from('impact_stories')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          console.error('Error fetching impact stories:', error.message);
+          return;
+        }
+        setStories(data || []);
+      } catch (err: any) {
+        console.error('Unexpected error fetching impact stories:', err.message || err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchStories();
+  }, []);
+
   return (
-    <div>
-      {/* Hero Section */}
-      <section className="section container" style={{ paddingTop: '2rem' }}>
-        <div className="flex justify-between items-center" style={{ gap: '4rem', flexWrap: 'wrap' }}>
-          <div style={{ flex: '1 1 400px' }} className="animate-fade-in">
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.05em', color: 'var(--primary)', textTransform: 'uppercase', marginBottom: '1rem', display: 'block' }}>
-              Our Shared Journey
-            </span>
-            <h1 className="heading-xl" style={{ marginBottom: '1.5rem' }}>
-              Transforming Lives,<br/><span className="text-italic-accent">One Paw at a Time.</span>
-            </h1>
-            <p className="text-muted" style={{ fontSize: '1.125rem', lineHeight: 1.6, marginBottom: '2rem', maxWidth: '400px' }}>
-              At PetConnect, we believe every animal deserves a sanctuary. Our mission is to bridge the gap between compassionate hearts and pets in need through radical transparency and direct action.
-            </p>
-            <div className="badge badge-green" style={{ padding: '0.5rem 1rem', fontSize: '0.875rem' }}>
-              <span style={{ marginRight: '0.5rem' }}>✓</span> 100% Transparency Rating
-            </div>
-          </div>
-          <div style={{ flex: '1 1 400px' }} className="animate-fade-in delay-200">
-            <div style={{ position: 'relative', width: '100%', paddingBottom: '110%', borderRadius: '2rem', overflow: 'hidden' }}>
-              <Image 
-                src="/images/impact_hero_hug_1775815028143.png" 
-                alt="Woman hugging a dog" 
-                fill 
-                style={{ objectFit: 'cover' }}
-                priority
-              />
-            </div>
-          </div>
+    <div style={{ backgroundColor: '#fcfaf7', minHeight: '100vh', paddingBottom: '4rem' }}>
+      
+      {/* Header Section */}
+      <section className="container" style={{ paddingTop: '4rem', paddingBottom: '3rem' }}>
+        <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#c47012', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '1rem' }}>
+          EVIDENCE OF LOVE
         </div>
-      </section>
-
-      {/* Stats Section */}
-      <section className="container" style={{ marginTop: '-4rem', position: 'relative', zIndex: 10 }}>
-        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem' }}>
-          <div className="card text-center">
-            <div className="badge badge-green" style={{ display: 'inline-flex', width: '2.5rem', height: '2.5rem', justifyContent: 'center', marginBottom: '1rem', borderRadius: '0.75rem' }}>🍴</div>
-            <div className="heading-md">1.2M+</div>
-            <div className="text-muted" style={{ fontSize: '0.875rem' }}>Nutritious Meals Served</div>
-          </div>
-          <div className="card text-center">
-            <div className="badge" style={{ background: '#a3e6b7', color: '#176536', display: 'inline-flex', width: '2.5rem', height: '2.5rem', justifyContent: 'center', marginBottom: '1rem', borderRadius: '0.75rem' }}>🏥</div>
-            <div className="heading-md">45,000</div>
-            <div className="text-muted" style={{ fontSize: '0.875rem' }}>Medical Treatments Funded</div>
-          </div>
-          <div className="card text-center">
-            <div className="badge" style={{ background: '#a3e6b7', color: '#176536', display: 'inline-flex', width: '2.5rem', height: '2.5rem', justifyContent: 'center', marginBottom: '1rem', borderRadius: '0.75rem' }}>🏠</div>
-            <div className="heading-md">8,200</div>
-            <div className="text-muted" style={{ fontSize: '0.875rem' }}>Forever Homes Found</div>
-          </div>
-        </div>
-      </section>
-
-      {/* Ethics Section */}
-      <section className="section" style={{ backgroundColor: 'var(--surface-alt)', marginTop: '4rem' }}>
-        <div className="container text-center" style={{ marginBottom: '4rem' }}>
-          <h2 className="heading-md" style={{ marginBottom: '1rem' }}>The Ethics of Giving</h2>
-          <p className="text-muted" style={{ maxWidth: '600px', margin: '0 auto' }}>
-            We operate with radical transparency. Your donation is a direct investment in the survival and happiness of an animal in crisis.
+        <div className="flex justify-between items-end" style={{ flexWrap: 'wrap', gap: '2rem' }}>
+          <h1 style={{ 
+            fontFamily: 'var(--font-heading)',
+            fontSize: '3.5rem', 
+            fontWeight: 800, 
+            lineHeight: 1.1, 
+            letterSpacing: '-0.02em',
+            color: 'var(--teal-800)',
+            flex: '1 1 500px'
+          }}>
+            Your kindness,<br />
+            <span style={{ color: '#006d77', fontStyle: 'italic' }}>captured in every<br />moment.</span>
+          </h1>
+          <p className="text-muted" style={{ flex: '1 1 300px', fontSize: '1rem', lineHeight: 1.6, margin: 0, paddingBottom: '0.5rem', maxWidth: '400px' }}>
+            Every dollar donated transforms into a meal, a medical checkup, or a warm bed. This is the tangible impact of your generosity.
           </p>
         </div>
-        
-        <div className="container grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '4rem' }}>
-          <div className="flex flex-col gap-6" style={{ justifyContent: 'center' }}>
-            <div>
-              <div className="flex justify-between" style={{ marginBottom: '0.5rem', fontWeight: 600 }}>
-                <span>Direct Animal Care</span>
-                <span style={{ color: 'var(--primary)' }}>85%</span>
+      </section>
+
+      {/* Hero Grid Section */}
+      <section className="container" style={{ paddingBottom: '5rem' }}>
+        <div style={{ 
+          display: 'grid', 
+          gridTemplateColumns: 'repeat(12, 1fr)', 
+          gridAutoFlow: 'dense',
+          gap: '1.5rem' 
+        }}>
+          
+          {/* Main Dog Card */}
+          <div style={{ gridColumn: 'span 8', position: 'relative', borderRadius: '1.5rem', overflow: 'hidden', minHeight: '400px' }}>
+            <Image src="/images/home_dogs_hero_1775815077648.png" alt="A Full Belly for Bella" fill style={{ objectFit: 'cover' }} />
+            <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 60%)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: '2.5rem', color: 'white' }}>
+              <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.05em', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                📍 GREENFIELD SANCTUARY
               </div>
-              <div style={{ height: '8px', background: '#e7e5e4', borderRadius: '4px', overflow: 'hidden', marginBottom: '0.5rem' }}>
-                <div style={{ height: '100%', width: '85%', background: 'var(--primary)' }}></div>
-              </div>
-              <p className="text-muted" style={{ fontSize: '0.75rem' }}>Covers food, specialized medicine, vaccinations, and emergency surgeries for sheltered animals.</p>
-            </div>
-            
-            <div>
-              <div className="flex justify-between" style={{ marginBottom: '0.5rem', fontWeight: 600 }}>
-                <span>Shelter Infrastructure</span>
-                <span>10%</span>
-              </div>
-              <div style={{ height: '8px', background: '#e7e5e4', borderRadius: '4px', overflow: 'hidden', marginBottom: '0.5rem' }}>
-                <div style={{ height: '100%', width: '10%', background: '#8c837a' }}></div>
-              </div>
-              <p className="text-muted" style={{ fontSize: '0.75rem' }}>Expanding rescue capacity and maintaining safe, temperature-controlled environments.</p>
-            </div>
-            
-            <div>
-              <div className="flex justify-between" style={{ marginBottom: '0.5rem', fontWeight: 600 }}>
-                <span>Operating & Education</span>
-                <span>5%</span>
-              </div>
-              <div style={{ height: '8px', background: '#e7e5e4', borderRadius: '4px', overflow: 'hidden', marginBottom: '0.5rem' }}>
-                <div style={{ height: '100%', width: '5%', background: '#57534e' }}></div>
-              </div>
-              <p className="text-muted" style={{ fontSize: '0.75rem' }}>Spreading awareness and ensuring we can reach more potential adopters worldwide.</p>
+              <h2 style={{ fontSize: '2rem', fontWeight: 700, marginBottom: '0.5rem' }}>A Full Belly for Bella</h2>
+              <p style={{ fontSize: '0.875rem', opacity: 0.9, lineHeight: 1.5, maxWidth: '500px', margin: 0 }}>
+                Thanks to our monthly sponsors, Bella and 42 other residents now receive specialized senior nutrition twice a day.
+              </p>
             </div>
           </div>
-          
-          <div className="card" style={{ position: 'relative', overflow: 'hidden' }}>
-            <div style={{ position: 'absolute', top: 0, right: 0, background: 'var(--primary)', color: 'white', padding: '1rem', borderBottomLeftRadius: '1.5rem', fontWeight: 700, fontSize: '0.875rem' }}>
-              Trusted Partner
-            </div>
-            <div style={{ width: '100%', height: '200px', background: '#dcd8d3', borderRadius: '1rem', marginBottom: '1.5rem', overflow: 'hidden', position: 'relative' }}>
-              {/* Using hero dog as substitute */}
-              <Image src="/images/home_dogs_hero_1775815077648.png" alt="Vet examining dog" fill style={{ objectFit: 'cover' }} />
-            </div>
-            <blockquote style={{ fontSize: '1.125rem', fontStyle: 'italic', lineHeight: 1.6, margin: '0 0 1.5rem', color: 'var(--foreground)' }}>
-              "PetConnect isn't just a platform; they are our lifeline. When our clinic was overwhelmed during the winter crisis, they funded 50 emergency treatments in 24 hours."
-            </blockquote>
-            <div className="flex items-center gap-3">
-              <div style={{ width: '2.5rem', height: '2.5rem', borderRadius: '50%', background: 'var(--accent)' }}></div>
-              <div>
-                <div style={{ fontWeight: 700, fontSize: '0.875rem' }}>Dr. Sarah Chen</div>
-                <div className="text-muted" style={{ fontSize: '0.75rem' }}>Founder, Paws of Hope Clinic</div>
+
+          {/* Sleeping Cat Card */}
+          <div style={{ gridColumn: 'span 4', gridRow: 'span 2', position: 'relative', borderRadius: '1.5rem', overflow: 'hidden', minHeight: '600px' }}>
+            <Image src="/images/home_cat_barnaby_1775815092551.png" alt="Sleeping Kitten" fill style={{ objectFit: 'cover' }} />
+            <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 50%)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: '2.5rem', color: 'white' }}>
+              <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.05em', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <span style={{ color: '#a4f0e4' }}>●</span> MORNING UPDATE
+              </div>
+              <h2 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '0.5rem' }}>Safe & Sound</h2>
+              <p style={{ fontSize: '0.875rem', opacity: 0.9, lineHeight: 1.5, marginBottom: '1.5rem' }}>
+                "Found outside a building in the cold last night. She had a warm bottle and formula to eat. First peaceful sleep in days."
+              </p>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#eee', overflow: 'hidden', position: 'relative' }}>
+                   <Image src="/images/login_dog.png" alt="Author" fill style={{ objectFit: 'cover' }} />
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.75rem', fontWeight: 700 }}>Dr. Sarah Wen</div>
+                  <div style={{ fontSize: '0.65rem', opacity: 0.7 }}>Veterinary ER</div>
+                </div>
               </div>
             </div>
+          </div>
+
+          {/* Teal Metric Card */}
+          <div style={{ gridColumn: 'span 4', backgroundColor: '#006d77', borderRadius: '1.5rem', padding: '2.5rem', color: 'white', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+            <div style={{ marginBottom: '1rem', fontSize: '1.5rem' }}>♥</div>
+            <div style={{ fontSize: '2.5rem', fontWeight: 800, fontFamily: 'var(--font-heading)', marginBottom: '0.25rem' }}>1,240</div>
+            <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em', opacity: 0.9, marginBottom: '1.5rem' }}>MEALS GIVEN THIS WEEK</div>
+            <div style={{ height: '1px', backgroundColor: 'rgba(255,255,255,0.2)', marginBottom: '1rem' }}></div>
+            <div style={{ fontSize: '0.75rem', opacity: 0.8 }}>equivalent to the weight of 5 adult elephants in dog food.</div>
+          </div>
+
+          {/* Stacked Cards */}
+          <div style={{ gridColumn: 'span 4', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+            <div style={{ flex: 1, backgroundColor: '#f3f0ec', borderRadius: '1.5rem', padding: '2rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+              <div style={{ backgroundColor: 'white', padding: '0.75rem', borderRadius: '0.75rem', color: '#006d77' }}>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 4H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"></path><path d="M12 9v6"></path><path d="M9 12h6"></path></svg>
+              </div>
+              <div>
+                <div style={{ fontWeight: 700, color: 'var(--foreground)' }}>18 Emergency Surgeries</div>
+                <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Funded by the Community Clinic.</div>
+              </div>
+            </div>
+            <Link href="/donation" style={{ flex: 1, backgroundColor: '#ff9800', borderRadius: '1.5rem', padding: '2rem', color: 'white', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <div style={{ fontWeight: 800, fontSize: '1.25rem', marginBottom: '0.25rem' }}>Join the Pack</div>
+                <div style={{ fontSize: '0.875rem', opacity: 0.9 }}>Monthly donors save more lives.</div>
+              </div>
+              <div style={{ fontSize: '1.5rem' }}>→</div>
+            </Link>
+          </div>
+
+        </div>
+      </section>
+
+      {/* Sanctuary Build Section */}
+      <section className="container" style={{ paddingBottom: '6rem' }}>
+        <div className="flex" style={{ flexWrap: 'wrap', gap: '4rem', alignItems: 'center' }}>
+          
+          <div style={{ flex: '1 1 500px', position: 'relative' }}>
+            <div style={{ position: 'relative', width: '100%', paddingBottom: '65%', borderRadius: '1.5rem', overflow: 'hidden' }}>
+              <Image src="/images/register_hero.png" alt="Sanctuary build" fill style={{ objectFit: 'cover' }} />
+            </div>
+            
+            <div style={{ 
+              position: 'absolute', 
+              bottom: '-1.5rem', 
+              right: '-1.5rem', 
+              backgroundColor: 'white', 
+              padding: '1.5rem', 
+              borderRadius: '1.25rem', 
+              boxShadow: '0 10px 30px rgba(0,0,0,0.08)',
+              maxWidth: '220px'
+            }}>
+              <div style={{ fontSize: '2rem', fontWeight: 800, color: '#006d77', marginBottom: '0.25rem' }}>100%</div>
+              <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', lineHeight: 1.5, margin: 0 }}>
+                Of your donations goes directly to animal care and facilities.
+              </p>
+            </div>
+          </div>
+
+          <div style={{ flex: '1 1 400px' }}>
+            <h2 style={{ fontSize: '2.5rem', fontFamily: 'var(--font-heading)', color: 'var(--foreground)', fontWeight: 800, marginBottom: '1.5rem', lineHeight: 1.1 }}>
+              The "Quiet" Impact:<br />
+              <span style={{ color: '#c47012' }}>Building a Forever Home</span>
+            </h2>
+            <p className="text-muted" style={{ lineHeight: 1.6, marginBottom: '2.5rem' }}>
+              Beyond the food and medicine, your contributions fund the physical sanctuary. We've recently upgraded our "Paws-Down" feline wing and expanded our outdoor therapy garden.
+            </p>
+            
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+              <div style={{ display: 'flex', gap: '1rem' }}>
+                <div style={{ width: '2.5rem', height: '2.5rem', backgroundColor: '#e0f2f1', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#006d77' }}>📝</div>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--foreground)' }}>Transparent Reporting</div>
+                  <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Detailed updates available to every donor in track.</div>
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: '1rem' }}>
+                <div style={{ width: '2.5rem', height: '2.5rem', backgroundColor: '#e0f2f1', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#006d77' }}>🏥</div>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--foreground)' }}>On-Site Wellness Center</div>
+                <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>24/7 medical access for senior and special needs rescues.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Snapshots of Happiness */}
+      <section className="container" style={{ paddingBottom: '6rem', textAlign: 'center' }}>
+        <h2 style={{ fontSize: '2rem', fontFamily: 'var(--font-heading)', color: 'var(--foreground)', fontWeight: 800, marginBottom: '0.5rem' }}>
+          Snapshots of Happiness
+        </h2>
+        <p className="text-muted" style={{ marginBottom: '3rem', maxWidth: '600px', margin: '0 auto 3rem' }}>
+          Real-time photos from our sanctuary staff, documenting the daily wins made possible by you.
+        </p>
+
+        {loading ? (
+          <div style={{ padding: '4rem 0', color: 'var(--text-muted)' }}>Loading stories...</div>
+        ) : stories.length === 0 ? (
+          <div style={{ padding: '4rem 0', color: 'var(--text-muted)' }}>No snapshots yet. Stay tuned!</div>
+        ) : (
+          <div style={{ 
+            display: 'grid', 
+            gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', 
+            gap: '1.5rem' 
+          }}>
+            {stories.map((item, idx) => (
+              <div key={item.id} style={{ textAlign: 'left' }}>
+                <div style={{ position: 'relative', width: '100%', paddingBottom: '100%', borderRadius: '1.25rem', overflow: 'hidden', marginBottom: '1rem' }}>
+                  <Image src={item.image_url} alt={item.title} fill style={{ objectFit: 'cover' }} />
+                </div>
+                <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--foreground)', marginBottom: '0.25rem' }}>{item.title}</h3>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{new Date(item.created_at).toLocaleDateString()}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* CTA Footer Section */}
+      <section className="container">
+        <div style={{ 
+          backgroundColor: '#006d77', 
+          borderRadius: '2rem', 
+          padding: '4rem 2rem', 
+          textAlign: 'center', 
+          color: 'white',
+          boxShadow: '0 20px 40px rgba(0, 109, 119, 0.2)'
+        }}>
+          <h2 style={{ fontSize: '2.5rem', fontFamily: 'var(--font-heading)', fontWeight: 800, marginBottom: '1rem' }}>
+            Write the next chapter today.
+          </h2>
+          <p style={{ fontSize: '1.125rem', opacity: 0.9, maxWidth: '600px', margin: '0 auto 2.5rem', lineHeight: 1.5 }}>
+            Your gift ensures that no bowl goes empty and no rescue goes without care tomorrow.
+          </p>
+          <div className="flex justify-center flex-wrap gap-4">
+            <Link href="/donation" className="btn" style={{ backgroundColor: '#ff9800', color: 'white', padding: '1rem 2.5rem', fontSize: '1.125rem' }}>
+              Donate Now
+            </Link>
+            <Link href="/wall-of-love" className="btn btn-outline" style={{ border: '2px solid rgba(255,255,255,0.3)', color: 'white', padding: '1rem 2.5rem', fontSize: '1.125rem' }}>
+              View More Stories
+            </Link>
           </div>
         </div>
       </section>
       
-      {/* Cards Grid */}
-      <section className="section container">
-        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
-          <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-            <div style={{ height: '240px', background: '#ccc', position: 'relative' }}>
-              <Image src="/images/home_cat_barnaby_1775815092551.png" alt="Sleeping kitten" fill style={{ objectFit: 'cover' }} />
-            </div>
-            <div style={{ padding: '1.5rem' }}>
-              <h3 style={{ margin: '0 0 0.5rem', fontWeight: 600 }}>Luna's Recovery</h3>
-              <p className="text-muted" style={{ fontSize: '0.875rem', margin: 0 }}>Rescued from an abandoned factory, Luna's 3-month medical journey was fully funded by our community donors.</p>
-            </div>
-          </div>
-          
-          <div className="flex flex-col gap-6">
-            <div className="card flex gap-4" style={{ padding: '1rem' }}>
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                <h3 style={{ margin: '0 0 0.5rem', fontWeight: 600, fontSize: '1rem' }}>Community Meals</h3>
-                <p className="text-muted" style={{ fontSize: '0.75rem', margin: 0 }}>Weekly food distribution across 14 partner shelters in the Pacific Northwest.</p>
-              </div>
-              <div style={{ width: '120px', height: '120px', borderRadius: '0.75rem', overflow: 'hidden', background: '#ccc', position: 'relative' }}>
-                <Image src="/images/impact_hero_hug_1775815028143.png" alt="Bowls" fill style={{ objectFit: 'cover' }} />
-              </div>
-            </div>
-            
-            <div className="flex gap-6">
-              <div className="card card-dark flex-1">
-                <div style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>🤝</div>
-                <div className="heading-sm">850+</div>
-                <div style={{ fontSize: '0.75rem', opacity: 0.8 }}>Active Volunteers</div>
-              </div>
-              <div className="card flex-1" style={{ background: '#2d6a4f', color: 'white' }}>
-                <div style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>🌍</div>
-                <div className="heading-sm">12</div>
-                <div style={{ fontSize: '0.75rem', opacity: 0.8 }}>Countries Impacted</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="section container text-center">
-        <h2 className="heading-md" style={{ marginBottom: '1.5rem' }}>Be Part of the Sanctuary.</h2>
-        <p className="text-muted" style={{ maxWidth: '600px', margin: '0 auto 3rem', lineHeight: 1.6 }}>
-          Your contribution today ensures that no animal has to wait for tomorrow's meal or medicine. Join 50,000+ donors making a difference.
-        </p>
-        <div className="flex justify-center gap-4">
-          <Link href="/donation" className="btn btn-primary">Start Monthly Giving</Link>
-          <Link href="/donation" className="btn btn-secondary">One-Time Gift</Link>
-        </div>
-      </section>
     </div>
   );
 }

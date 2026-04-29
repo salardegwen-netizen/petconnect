@@ -1,371 +1,400 @@
-"use client";
+'use client';
 
+import { useState } from 'react';
 import Image from 'next/image';
-import { useState, useEffect } from 'react';
+import { supabase } from '@/lib/supabase';
 
-export default function Donation() {
-  const [frequency, setFrequency] = useState('one-time');
-  const [amount, setAmount] = useState('1250');
-  const [customAmount, setCustomAmount] = useState('');
-  
-  // Payment states
-  const [paymentMethod, setPaymentMethod] = useState('card');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
+export default function DonationPage() {
+  const [amount, setAmount] = useState<number>(2500);
+  const [customAmount, setCustomAmount] = useState<string>('');
+  const [cause, setCause] = useState<string>('greatest-need');
+  const [donorName, setDonorName] = useState<string>('');
+  const [donorEmail, setDonorEmail] = useState<string>('');
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [message, setMessage] = useState<{ type: 'error', text: string } | null>(null);
+  const [showThankYou, setShowThankYou] = useState<boolean>(false);
 
-  // Card specific local states (pre-filled with standard PayMongo test details!)
-  const [cardNumber, setCardNumber] = useState('4343 4343 4343 4345');
-  const [cardExpiry, setCardExpiry] = useState('12 / 25');
-  const [cardCvc, setCardCvc] = useState('123');
-  const [cardName, setCardName] = useState('John Doe');
-
-  useEffect(() => {
-    // Check if user just returned successfully from PayMongo checkout/3DS
-    if (typeof window !== 'undefined' && window.location.search.includes('success=true')) {
-      setIsSuccess(true);
-      window.history.replaceState(null, '', '/donation');
+  const handleDonation = async () => {
+    if (!donorName || !donorEmail) {
+      setMessage({ type: 'error', text: 'Please enter your name and email.' });
+      return;
     }
-  }, []);
 
-  const handleAmountSelect = (val: string) => {
-    setAmount(val);
-    setCustomAmount('');
-  };
-
-  const handleCustomAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setCustomAmount(e.target.value);
-    setAmount('custom');
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
     setIsSubmitting(true);
-    
-    const finalAmount = amount === 'custom' ? customAmount : amount;
-    
+    setMessage(null);
+
     try {
-      if (paymentMethod === 'card') {
-        // Direct Card Processing
-        const [expMonth, expYear] = cardExpiry.split('/').map(v => v.trim());
-        
-        const response = await fetch('/api/card-payment', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            amount: finalAmount,
-            name: cardName,
-            cardNumber: cardNumber,
-            expMonth: expMonth,
-            expYear: expYear,
-            cvc: cardCvc
-          })
-        });
+      const { error } = await supabase
+        .from('donations')
+        .insert([
+          { 
+            name: donorName, 
+            email: donorEmail, 
+            amount: amount, 
+            cause: cause,
+            status: 'Completed'
+          }
+        ]);
 
-        const data = await response.json();
+      if (error) throw error;
 
-        if (response.ok && data.success) {
-          setIsSuccess(true); // Processed seamlessly directly!
-          setIsSubmitting(false);
-        } else if (response.ok && data.checkoutUrl) {
-          window.location.href = data.checkoutUrl; // 3DS processing redirect
-        } else {
-          alert(data.error || 'Payment failed. Please verify your test card details.');
-          setIsSubmitting(false);
-        }
-      } else {
-         // Standard QR Code processing flow via existing checkout
-        const response = await fetch('/api/checkout', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            amount: finalAmount,
-            paymentMethod: paymentMethod,
-            name: 'Generous Donor'
-          })
-        });
-
-        const data = await response.json();
-
-        if (response.ok && data.checkoutUrl) {
-          window.location.href = data.checkoutUrl;
-        } else {
-          alert(data.error || 'Payment failed to initiate.');
-          setIsSubmitting(false);
-        }
-      }
-    } catch (error) {
-      console.error('Checkout error:', error);
-      alert('Network error communicating with server.');
+      setShowThankYou(true);
+      setDonorName('');
+      setDonorEmail('');
+      setCustomAmount('');
+    } catch (error: any) {
+      console.error('Full Donation Error:', error);
+      const errorMessage = error.message || 'Unknown Error';
+      setMessage({ 
+        type: 'error', 
+        text: `Error: ${errorMessage}. Please check if the "donations" table exists in your Supabase SQL Editor.` 
+      });
+    } finally {
       setIsSubmitting(false);
     }
   };
 
-  const rawAmount = amount === 'custom' && customAmount ? customAmount : (amount !== 'custom' ? amount : '0');
-  const displayAmount = rawAmount ? Number(rawAmount).toLocaleString() : '0';
-
   return (
-    <div style={{ backgroundColor: '#fdfaf7', minHeight: '100vh', paddingBottom: '4rem' }}>
-      <div className="container" style={{ paddingTop: '2rem' }}>
-        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '4rem', alignItems: 'start' }}>
-          
-          {/* Left Column - Content */}
-          <div className="animate-fade-in">
-            <h1 className="heading-lg" style={{ marginBottom: '1rem' }}>
-              Small Paws, <br/><span className="text-italic-accent">Big Impact.</span>
-            </h1>
-            <p className="text-muted" style={{ fontSize: '1rem', lineHeight: 1.6, marginBottom: '2rem' }}>
-              Your contribution provides medical care, nutrition, and a safe sanctuary for animals waiting for their forever homes. Join our mission of unconditional love.
+    <div style={{ backgroundColor: '#fdfaf7', minHeight: '100vh', paddingBottom: '4rem', position: 'relative' }}>
+      
+      {/* Thank You Popup Modal */}
+      {showThankYou && (
+        <div style={{ 
+          position: 'fixed', 
+          inset: 0, 
+          backgroundColor: 'rgba(0, 109, 119, 0.4)', 
+          backdropFilter: 'blur(8px)',
+          display: 'flex', 
+          alignItems: 'center', 
+          justifyContent: 'center', 
+          zIndex: 1000,
+          padding: '2rem',
+          animation: 'fadeIn 0.3s ease-out'
+        }}>
+          <div style={{ 
+            backgroundColor: 'white', 
+            borderRadius: '2.5rem', 
+            padding: '4rem 3rem', 
+            maxWidth: '500px', 
+            width: '100%', 
+            textAlign: 'center',
+            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+            transform: 'translateY(0)',
+            animation: 'slideUp 0.4s ease-out'
+          }}>
+            <div style={{ fontSize: '4rem', marginBottom: '1.5rem' }}>🐾❤️</div>
+            <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '2.5rem', fontWeight: 800, color: '#006d77', marginBottom: '1rem', lineHeight: 1.1 }}>
+              Generosity <br />Accomplished!
+            </h2>
+            <p style={{ color: '#64748b', fontSize: '1.125rem', lineHeight: 1.6, marginBottom: '2.5rem' }}>
+              Your contribution isn't just money—it's food, medicine, and hope. A dog is wagging its tail right now because of you.
             </p>
-            
-            <div className="flex items-center gap-3" style={{ marginBottom: '3rem' }}>
+            <button 
+              onClick={() => setShowThankYou(false)}
+              className="btn" 
+              style={{ 
+                backgroundColor: '#9b4a2e', 
+                color: 'white', 
+                padding: '1.25rem 3rem',
+                fontSize: '1.125rem',
+                fontWeight: 700,
+                borderRadius: '9999px',
+                width: '100%',
+                boxShadow: '0 10px 20px rgba(155, 74, 46, 0.2)',
+                cursor: 'pointer'
+              }}
+            >
+              Back to Sanctuary
+            </button>
+          </div>
+        </div>
+      )}
+      {/* 2-Column Hero Section */}
+      <section className="container" style={{ paddingTop: '5rem', paddingBottom: '4rem' }}>
+        <div className="flex" style={{ gap: '4rem', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+          
+          {/* Left Side */}
+          <div style={{ flex: '1 1 450px', paddingTop: '2rem' }}>
+            <span className="badge" style={{ backgroundColor: '#ffe082', color: '#b26500', marginBottom: '1.5rem', fontWeight: 700, padding: '0.4rem 1rem' }}>
+              ⚡ DOUBLE YOUR IMPACT
+            </span>
+            <h1 style={{ 
+              fontFamily: 'var(--font-heading)',
+              fontSize: '4rem', 
+              fontWeight: 800, 
+              lineHeight: 1.1, 
+              letterSpacing: '-0.02em',
+              color: 'var(--foreground)',
+              marginBottom: '1.5rem'
+            }}>
+              Small acts, <span style={{ color: '#006d77', fontStyle: 'italic' }}>tail-<br />wagging</span> results.
+            </h1>
+            <p className="text-muted" style={{ fontSize: '1.125rem', lineHeight: 1.6, marginBottom: '2.5rem', maxWidth: '400px' }}>
+              Your contribution provides medical care, nutrition, and safe shelter for animals awaiting their forever homes. 100% of public donations go directly to our rescues.
+            </p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
               <div style={{ display: 'flex' }}>
-                 <div style={{ width: '2rem', height: '2rem', borderRadius: '50%', background: '#ffc107', border: '2px solid white', zIndex: 3, position: 'relative' }}></div>
-                 <div style={{ width: '2rem', height: '2rem', borderRadius: '50%', background: '#4caf50', border: '2px solid white', marginLeft: '-0.75rem', zIndex: 2, position: 'relative' }}></div>
-                 <div style={{ width: '2rem', height: '2rem', borderRadius: '50%', background: '#f44336', border: '2px solid white', marginLeft: '-0.75rem', zIndex: 1, position: 'relative' }}></div>
-               </div>
-              <div style={{ fontSize: '0.875rem', color: '#2e7d32', fontWeight: 500 }}>
-                Joined by 2,400+ Sanctuary Guardians
+                 <div style={{ width: '2.5rem', height: '2.5rem', borderRadius: '50%', backgroundColor: '#eee', border: '2px solid white', zIndex: 3, position: 'relative', overflow: 'hidden' }}>
+                    <Image src="/images/login_dog.png" alt="Dog Avatar" fill style={{ objectFit: 'cover' }} />
+                 </div>
+                 <div style={{ width: '2.5rem', height: '2.5rem', borderRadius: '50%', backgroundColor: '#ddd', border: '2px solid white', marginLeft: '-1rem', zIndex: 2, position: 'relative', overflow: 'hidden' }}>
+                    <Image src="/images/login_cat.png" alt="Cat Avatar" fill style={{ objectFit: 'cover' }} />
+                 </div>
+                 <div style={{ width: '2.5rem', height: '2.5rem', borderRadius: '50%', backgroundColor: '#ccc', border: '2px solid white', marginLeft: '-1rem', zIndex: 1, position: 'relative', overflow: 'hidden' }}>
+                    <Image src="/images/home_cat_barnaby_1775815092551.png" alt="Avatar" fill style={{ objectFit: 'cover' }} />
+                 </div>
+              </div>
+              <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--foreground)' }}>
+                Joined by 4,685+ recent donors
               </div>
             </div>
+          </div>
 
-            {/* Donation Form Container */}
-            <div className="card" style={{ padding: '2.5rem', marginBottom: '2rem' }}>
-              <h2 className="heading-sm" style={{ marginBottom: '1.5rem' }}>Choose Your Gift</h2>
+          {/* Right Side: Form Card */}
+          <div style={{ flex: '1 1 450px', display: 'flex', justifyContent: 'center' }}>
+            <div style={{ 
+              backgroundColor: 'white', 
+              borderRadius: '2rem', 
+              padding: '3rem 2.5rem', 
+              width: '100%', 
+              maxWidth: '500px',
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0,0,0,0.02)'
+            }}>
               
-              {/* Frequency Toggle */}
-              <div style={{ display: 'flex', background: 'var(--surface-alt)', borderRadius: '9999px', padding: '0.25rem', marginBottom: '2rem' }}>
-                <button 
-                  onClick={() => setFrequency('one-time')}
-                  style={{ flex: 1, textAlign: 'center', padding: '0.5rem', borderRadius: '9999px', border: 'none', background: frequency === 'one-time' ? 'white' : 'transparent', color: frequency === 'one-time' ? 'var(--primary)' : 'var(--text-muted)', fontWeight: 600, boxShadow: frequency === 'one-time' ? '0 2px 4px rgba(0,0,0,0.05)' : 'none', cursor: 'pointer', transition: 'all 0.2s' }}>
-                  One-time
-                </button>
-                <button 
-                  onClick={() => setFrequency('monthly')}
-                  style={{ flex: 1, textAlign: 'center', padding: '0.5rem', borderRadius: '9999px', border: 'none', background: frequency === 'monthly' ? 'white' : 'transparent', color: frequency === 'monthly' ? 'var(--primary)' : 'var(--text-muted)', fontWeight: 600, boxShadow: frequency === 'monthly' ? '0 2px 4px rgba(0,0,0,0.05)' : 'none', cursor: 'pointer', transition: 'all 0.2s' }}>
-                  Monthly
-                </button>
-              </div>
-
-              {/* Amount Cards Grid */}
-              <div className="grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', marginBottom: '1.5rem' }}>
-                <div style={{ position: 'relative' }}>
-                  <input type="radio" name="amount" id="amt-500" className="radio-card-input" checked={amount === '500'} onChange={() => handleAmountSelect('500')} />
-                  <label htmlFor="amt-500" className="radio-card-label" style={{ padding: '1rem 0' }}>
-                    <div className="amount">₱500</div>
-                    <div className="desc" style={{ fontSize: '0.65rem' }}>5 Nutritious<br/>Meals</div>
-                  </label>
+              {/* Select Amount */}
+              <div style={{ marginBottom: '2rem' }}>
+                <span style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.1em', display: 'block', marginBottom: '1rem' }}>
+                  SELECT AMOUNT
+                </span>
+                <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
+                  {[1250, 2500, 5000].map((val) => (
+                    <button 
+                      key={val}
+                      onClick={() => { setAmount(val); setCustomAmount(''); }}
+                      className="btn"
+                      style={{ 
+                        flex: 1, 
+                        border: amount === val ? 'none' : '1px solid var(--border)', 
+                        backgroundColor: amount === val ? '#006d77' : '#f9f9f9', 
+                        color: amount === val ? 'white' : 'var(--foreground)',
+                        borderRadius: '0.75rem', 
+                        padding: '1rem',
+                        fontSize: '1rem'
+                      }}
+                    >
+                      ₱{(val).toLocaleString()}
+                    </button>
+                  ))}
                 </div>
                 <div style={{ position: 'relative' }}>
-                  <input type="radio" name="amount" id="amt-1250" className="radio-card-input" checked={amount === '1250'} onChange={() => handleAmountSelect('1250')} />
-                  <label htmlFor="amt-1250" className="radio-card-label" style={{ padding: '1rem 0' }}>
-                    <div className="amount">₱1,250</div>
-                    <div className="desc" style={{ fontSize: '0.65rem' }}>Vet Checkup</div>
-                  </label>
-                </div>
-                <div style={{ position: 'relative' }}>
-                  <input type="radio" name="amount" id="amt-2500" className="radio-card-input" checked={amount === '2500'} onChange={() => handleAmountSelect('2500')} />
-                  <label htmlFor="amt-2500" className="radio-card-label" style={{ padding: '1rem 0' }}>
-                    <div className="amount">₱2,500</div>
-                    <div className="desc" style={{ fontSize: '0.65rem' }}>Safe Haven Kit</div>
-                  </label>
-                </div>
-              </div>
-              
-              {/* Custom Amount */}
-              <div style={{ marginBottom: '1.5rem' }}>
-                <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, marginBottom: '0.5rem' }}>Or enter a custom amount</label>
-                <div style={{ position: 'relative' }}>
-                  <span style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', fontWeight: 600, color: 'var(--text-muted)' }}>₱</span>
+                  <span style={{ position: 'absolute', left: '1.25rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }}>₱</span>
                   <input 
                     type="number" 
-                    className="input" 
-                    placeholder="0.00" 
+                    placeholder="Custom Amount" 
                     value={customAmount}
-                    onChange={handleCustomAmountChange}
-                    style={{ paddingLeft: '2rem', background: 'var(--surface-alt)', border: amount === 'custom' ? '2px solid var(--primary)' : '1px solid var(--border)' }} 
+                    onChange={(e) => {
+                      setCustomAmount(e.target.value);
+                      if (e.target.value) setAmount(Number(e.target.value));
+                    }}
+                    className="input"
+                    style={{ backgroundColor: '#f5f5f5', border: 'none', paddingLeft: '2.5rem', borderRadius: '0.75rem' }}
                   />
                 </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.5rem' }}>
-                <input type="checkbox" id="honor" style={{ width: '1.25rem', height: '1.25rem', borderRadius: '4px', accentColor: 'var(--primary)' }} />
-                <label htmlFor="honor" style={{ fontSize: '0.875rem', fontWeight: 500 }}>Donate in Honor of a Pet</label>
+              {/* Donor Info */}
+              <div style={{ marginBottom: '2rem' }}>
+                <span style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.1em', display: 'block', marginBottom: '1rem' }}>
+                  YOUR INFORMATION
+                </span>
+                <input 
+                  type="text" 
+                  placeholder="Full Name" 
+                  value={donorName}
+                  onChange={(e) => setDonorName(e.target.value)}
+                  className="input"
+                  style={{ backgroundColor: '#f5f5f5', border: 'none', borderRadius: '0.75rem', marginBottom: '1rem' }}
+                />
+                <input 
+                  type="email" 
+                  placeholder="Email Address" 
+                  value={donorEmail}
+                  onChange={(e) => setDonorEmail(e.target.value)}
+                  className="input"
+                  style={{ backgroundColor: '#f5f5f5', border: 'none', borderRadius: '0.75rem' }}
+                />
               </div>
 
-              <div>
-                <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, marginBottom: '0.5rem' }}>Wall of Love Message</label>
-                <textarea className="textarea" placeholder="Add a message to the digital sanctuary..." style={{ minHeight: '80px', background: 'var(--surface-alt)', border: 'none' }}></textarea>
-              </div>
-            </div>
+              {/* Choose Your Cause */}
+              <div style={{ marginBottom: '2rem' }}>
+                <span style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.1em', display: 'block', marginBottom: '1rem' }}>
+                  CHOOSE YOUR CAUSE
+                </span>
+                
+                <label style={{ 
+                  display: 'flex', 
+                  alignItems: 'flex-start', 
+                  gap: '1rem', 
+                  padding: '1.25rem', 
+                  backgroundColor: cause === 'greatest-need' ? 'white' : '#f9f9f9',
+                  border: cause === 'greatest-need' ? '2px solid #006d77' : '1px solid var(--border)',
+                  borderRadius: '1rem',
+                  marginBottom: '0.75rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s'
+                }}>
+                  <div style={{ position: 'relative', top: '2px' }}>
+                    <div style={{ width: '20px', height: '20px', borderRadius: '50%', border: cause === 'greatest-need' ? '6px solid #006d77' : '2px solid #ccc', backgroundColor: 'white' }}></div>
+                  </div>
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: '0.925rem', color: 'var(--foreground)', marginBottom: '0.25rem' }}>Greatest Need</div>
+                    <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Funds range directly to where needed most.</div>
+                  </div>
+                  <input type="radio" checked={cause === 'greatest-need'} onChange={() => setCause('greatest-need')} style={{ display: 'none' }} />
+                </label>
 
-            {/* Payment Section */}
-            <div className="card" style={{ padding: '2.5rem' }}>
-              <h2 className="heading-sm" style={{ marginBottom: '1.5rem' }}>Secure Payment</h2>
-              
-              {isSuccess ? (
-                <div className="animate-fade-in" style={{ padding: '2rem', textAlign: 'center', background: '#e8ebe5', borderRadius: '1rem', color: '#176536' }}>
-                  <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🎉</div>
-                  <h3 className="heading-sm" style={{ marginBottom: '0.5rem' }}>Thank You!</h3>
-                  <p>Your donation has been deeply appreciated. You are officially a sanctuary hero!</p>
-                  <button 
-                    onClick={() => setIsSuccess(false)}
-                    className="btn " 
-                    style={{ marginTop: '1.5rem', background: '#2d6a4f', color: 'white' }}
-                  >
-                    Make Another Donation
-                  </button>
+                <label style={{ 
+                  display: 'flex', 
+                  alignItems: 'flex-start', 
+                  gap: '1rem', 
+                  padding: '1.25rem', 
+                  backgroundColor: cause === 'medical-fund' ? 'white' : '#f9f9f9',
+                  border: cause === 'medical-fund' ? '2px solid #006d77' : '1px solid var(--border)',
+                  borderRadius: '1rem',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s'
+                }}>
+                  <div style={{ position: 'relative', top: '2px' }}>
+                    <div style={{ width: '20px', height: '20px', borderRadius: '50%', border: cause === 'medical-fund' ? '6px solid #006d77' : '2px solid #ccc', backgroundColor: 'white' }}></div>
+                  </div>
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: '0.925rem', color: 'var(--foreground)', marginBottom: '0.25rem' }}>Medical Fund</div>
+                    <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Support the sanctuary emergency care.</div>
+                  </div>
+                  <input type="radio" checked={cause === 'medical-fund'} onChange={() => setCause('medical-fund')} style={{ display: 'none' }} />
+                </label>
+              </div>
+
+              {/* Impact Alert */}
+              <div style={{ backgroundColor: '#e0f2f1', borderRadius: '1rem', padding: '1.5rem', marginBottom: '2rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#006d77', fontWeight: 800, marginBottom: '0.75rem', fontSize: '0.875rem' }}>
+                  <span>⭐</span> Your ₱{(amount || 0).toLocaleString()} contribution:
                 </div>
-              ) : (
-                <form onSubmit={handleSubmit}>
-                  <div style={{ marginBottom: '1.5rem', background: '#f5f7fa', padding: '1.5rem', borderRadius: '0.75rem', border: '1px solid var(--border)' }}>
-                    <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 700, marginBottom: '0.5rem', color: '#1a1f71', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Donation Amount</label>
-                    <div style={{ position: 'relative' }}>
-                      <span style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', fontWeight: 700, fontSize: '1.25rem', color: '#1a1f71' }}>₱</span>
-                      <input 
-                        type="number" 
-                        className="input" 
-                        placeholder="0.00" 
-                        required
-                        value={amount === 'custom' ? customAmount : amount}
-                        onChange={(e) => {
-                          setAmount('custom');
-                          setCustomAmount(e.target.value);
-                        }}
-                        style={{ paddingLeft: '2.5rem', background: 'white', border: '2px solid var(--primary)', fontSize: '1.25rem', fontWeight: 700, color: '#1a1f71', height: '3.5rem' }} 
-                      />
-                    </div>
-                  </div>
+                <ul style={{ listStyle: 'none', padding: 0, margin: 0, fontSize: '0.875rem', color: '#004d55', lineHeight: 1.6 }}>
+                  <li style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                    <span style={{ opacity: 0.6 }}>→</span> 
+                    <span>Provides {((amount || 0) / 500).toFixed(1).replace(/\.0$/, '')} weeks of nutritious meals for a stray dog.</span>
+                  </li>
+                  <li style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem' }}>
+                    <span style={{ opacity: 0.6 }}>→</span> 
+                    <span>Would save full medical assessment on arrival.</span>
+                  </li>
+                </ul>
+              </div>
 
-                  <div className="flex gap-4" style={{ marginBottom: '1.5rem' }}>
-                    <button 
-                      type="button"
-                      onClick={() => setPaymentMethod('card')}
-                      style={{ flex: 1, padding: '1rem', border: paymentMethod === 'card' ? '2px solid var(--primary)' : '1px solid var(--border)', borderRadius: '0.5rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', fontWeight: 600, background: paymentMethod === 'card' ? '#fdfaf7' : 'white', color: paymentMethod === 'card' ? 'var(--primary)' : 'inherit', cursor: 'pointer', transition: 'all 0.2s', boxShadow: paymentMethod === 'card' ? '0 4px 12px rgba(155,90,25,0.1)' : 'none' }}>
-                      <span style={{ color: paymentMethod === 'card' ? 'var(--primary)' : '#1a1f71' }}>💳</span> Card
-                    </button>
-                    <button 
-                      type="button"
-                      onClick={() => setPaymentMethod('qrcode')}
-                      style={{ flex: 1, padding: '1rem', border: paymentMethod === 'qrcode' ? '2px solid #0052FF' : '1px solid var(--border)', borderRadius: '0.5rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', fontWeight: 600, background: paymentMethod === 'qrcode' ? '#E1F0FF' : 'white', color: paymentMethod === 'qrcode' ? '#0052FF' : '#555', cursor: 'pointer', transition: 'all 0.2s', boxShadow: paymentMethod === 'qrcode' ? '0 4px 12px rgba(0,82,255,0.2)' : 'none' }}>
-                      <span style={{ color: paymentMethod === 'qrcode' ? '#0052FF' : 'inherit' }}>📱</span> QR Code
-                    </button>
-                  </div>
-
-                  {paymentMethod === 'card' && (
-                    <div style={{ marginBottom: '1.5rem', animation: 'fadeIn 0.3s' }}>
-                      <div style={{ marginBottom: '1rem' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                          <label style={{ fontSize: '0.875rem', fontWeight: 600 }}>Card Information</label>
-                          <a href="https://developers.paymongo.com/docs/testing" target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.75rem', color: '#0052FF', textDecoration: 'underline' }}>
-                            View PayMongo Test Cards
-                          </a>
-                        </div>
-                        <input type="text" className="input" placeholder="Card number" required value={cardNumber} onChange={e => setCardNumber(e.target.value)} style={{ marginBottom: '0.5rem', fontFamily: 'monospace' }} />
-                        <div className="flex gap-2">
-                          <input type="text" className="input" placeholder="MM / YY" required value={cardExpiry} onChange={e => setCardExpiry(e.target.value)} style={{ flex: 1, fontFamily: 'monospace' }} />
-                          <input type="text" className="input" placeholder="CVC" required value={cardCvc} onChange={e => setCardCvc(e.target.value)} style={{ width: '100px', fontFamily: 'monospace' }} />
-                        </div>
-                      </div>
-                      <div>
-                         <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, marginBottom: '0.5rem' }}>Name on Card</label>
-                         <input type="text" className="input" placeholder="Full name" required value={cardName} onChange={e => setCardName(e.target.value)} />
-                      </div>
-                    </div>
-                  )}
-
-                  {paymentMethod === 'qrcode' && (
-                    <div style={{ padding: '1.5rem', background: '#f5f7fa', borderRadius: '0.75rem', marginBottom: '1.5rem', textAlign: 'center', color: '#0052FF', animation: 'fadeIn 0.3s', border: '1px solid #e1e8ed' }}>
-                      <span style={{ fontSize: '1.5rem', display: 'block', marginBottom: '0.5rem' }}>🛡️</span>
-                      You will be securely redirected to PayMongo to scan a QR code via GCash, Maya, or any InstaPay provider.
-                    </div>
-                  )}
-
-                  <div style={{ background: 'var(--surface-alt)', display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', borderRadius: '0.5rem', marginBottom: '1.5rem' }}>
-                    <span style={{ color: 'var(--text-muted)' }}>🔒</span>
-                    <div>
-                      <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Encrypted Transaction</div>
-                      <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Your connection is secured by PayMongo.</div>
-                    </div>
-                  </div>
-                  
-                  <button 
-                    type="submit" 
-                    disabled={isSubmitting || rawAmount === '0' || rawAmount === ''}
-                    className="btn btn-primary" 
-                    style={{ width: '100%', padding: '1.25rem', fontSize: '1.125rem', opacity: (isSubmitting || rawAmount === '0' || rawAmount === '') ? 0.7 : 1, cursor: (isSubmitting || rawAmount === '0' || rawAmount === '') ? 'not-allowed' : 'pointer' }}>
-                    {isSubmitting ? 'Processing Payment...' : 'Complete Donation'}
-                  </button>
-                </form>
+              {/* Submit Button */}
+              {message && (
+                <div style={{ 
+                  padding: '1rem', 
+                  borderRadius: '0.75rem', 
+                  marginBottom: '1rem',
+                  backgroundColor: '#fef2f2',
+                  color: '#991b1b',
+                  fontSize: '0.875rem',
+                  fontWeight: 600,
+                  textAlign: 'center'
+                }}>
+                  {message.text}
+                </div>
               )}
-            </div>
-          </div>
-
-          {/* Right Column - Images and Impact */}
-          <div className="animate-fade-in delay-200" style={{ position: 'sticky', top: '2rem' }}>
-            <div style={{ position: 'relative', width: '100%', paddingBottom: '120%', borderRadius: '2rem', overflow: 'hidden', marginBottom: '2rem', boxShadow: '0 20px 40px rgba(0,0,0,0.05)' }}>
-              <Image 
-                src="/images/donation_hero_puppy_1775815048836.png" 
-                alt="Golden retriever puppy" 
-                fill 
-                style={{ objectFit: 'cover' }}
-                priority
-              />
-              <div className="card" style={{ position: 'absolute', bottom: '1.5rem', left: '1.5rem', right: '1.5rem', padding: '1.25rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                  <span style={{ color: 'var(--primary)', fontWeight: 700 }}>📈 Goal Reached</span>
-                </div>
-                <div style={{ height: '6px', background: 'var(--surface-alt)', borderRadius: '3px', overflow: 'hidden', marginBottom: '0.5rem' }}>
-                  <div style={{ height: '100%', width: '85%', background: 'var(--primary)' }}></div>
-                </div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>85% of monthly goal reached for the new kitten wing!</div>
+              <button 
+                onClick={handleDonation}
+                disabled={isSubmitting}
+                className="btn" 
+                style={{ 
+                  width: '100%', 
+                  backgroundColor: '#9b4a2e', 
+                  color: 'white', 
+                  padding: '1.25rem',
+                  fontSize: '1.125rem',
+                  fontWeight: 700,
+                  borderRadius: '9999px',
+                  marginBottom: '1rem',
+                  boxShadow: '0 10px 20px rgba(155, 74, 46, 0.2)',
+                  opacity: isSubmitting ? 0.7 : 1,
+                  cursor: isSubmitting ? 'not-allowed' : 'pointer'
+                }}>
+                {isSubmitting ? 'Processing...' : 'Complete Donation'}
+              </button>
+              
+              <div style={{ textAlign: 'center', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                By clicking Submit, you agree to our Terms
               </div>
             </div>
-
-            <div className="card" style={{ marginBottom: '2rem' }}>
-              <h3 className="heading-sm" style={{ marginBottom: '1.5rem', color: 'var(--primary)' }}>Your Impact Story</h3>
-              <div className="flex flex-col gap-4">
-                <div className="flex gap-4">
-                  <div className="badge badge-green" style={{ display: 'flex', flexShrink: 0, width: '2.5rem', height: '2.5rem', borderRadius: '50%', justifyContent: 'center' }}>🍴</div>
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: '0.875rem', marginBottom: '0.25rem' }}>Nourishment</div>
-                    <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>High-quality protein and specialized diets for recovering rescues.</div>
-                  </div>
-                </div>
-                <div className="flex gap-4">
-                  <div className="badge badge-green" style={{ display: 'flex', flexShrink: 0, width: '2.5rem', height: '2.5rem', borderRadius: '50%', justifyContent: 'center' }}>🏥</div>
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: '0.875rem', marginBottom: '0.25rem' }}>Medical Care</div>
-                    <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Emergency surgeries, daily medication, and preventative vaccinations.</div>
-                  </div>
-                </div>
-                <div className="flex gap-4">
-                  <div className="badge badge-green" style={{ display: 'flex', flexShrink: 0, width: '2.5rem', height: '2.5rem', borderRadius: '50%', justifyContent: 'center' }}>🏠</div>
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: '0.875rem', marginBottom: '0.25rem' }}>Sanctuary Comfort</div>
-                    <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Temperature-controlled bedding, stimulating play areas, and love.</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="card" style={{ background: '#e8ebe5', border: 'none', padding: '1.5rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', color: '#2d6a4f', fontWeight: 600 }}>
-                <span>✓</span> Transparency First
-              </div>
-              <p style={{ fontSize: '0.75rem', color: '#4a5d4e', lineHeight: 1.6, marginBottom: '1rem' }}>
-                PetConnect Digital Sanctuary is a registered 501(c)(3) non-profit. <strong>100%</strong> of your donation (minus payment processing fees) goes directly to animal welfare.
-              </p>
-              <div className="flex gap-2">
-                {/* badges placeholder */}
-                <div style={{ height: '20px', width: '40px', background: 'rgba(255,255,255,0.7)', borderRadius: '4px' }}></div>
-                <div style={{ height: '20px', width: '40px', background: 'rgba(255,255,255,0.7)', borderRadius: '4px' }}></div>
-                <div style={{ height: '20px', width: '40px', background: 'rgba(255,255,255,0.7)', borderRadius: '4px' }}></div>
-              </div>
-            </div>
-            
           </div>
         </div>
-      </div>
+      </section>
+
+      {/* Content Section below */}
+      <section className="container" style={{ paddingBottom: '4rem' }}>
+        <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap', marginBottom: '4rem' }}>
+          
+          <div style={{ flex: '2 1 600px', backgroundColor: '#e9e7e4', borderRadius: '1.5rem', overflow: 'hidden', position: 'relative', display: 'flex' }}>
+            <div style={{ flex: 1, position: 'relative', minHeight: '300px' }}>
+               <Image src="/images/impact_hero_hug_1775815028143.png" alt="Vet taking care of dog" fill style={{ objectFit: 'cover' }} />
+               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 80%)', padding: '3rem', color: 'white', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+                 <h3 style={{ fontSize: '2rem', fontWeight: 700, marginBottom: '0.5rem' }}>Total Transparency</h3>
+                 <p style={{ maxWidth: '350px', lineHeight: 1.5, opacity: 0.9 }}>
+                   Every penny donated goes directly to impact. See our monthly reports to track where your money goes.
+                 </p>
+               </div>
+            </div>
+          </div>
+
+          <div style={{ flex: '1 1 300px', backgroundColor: '#006d77', borderRadius: '1.5rem', padding: '3rem', color: 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
+            <div style={{ width: '3rem', height: '3rem', backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.5rem', fontSize: '1.25rem' }}>♥</div>
+            <h3 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '1rem' }}>Monthly Hero</h3>
+            <p style={{ opacity: 0.9, lineHeight: 1.5, marginBottom: '2rem' }}>
+              Join 1,200 donors contributing consistent care every month.
+            </p>
+            <button className="btn" style={{ backgroundColor: 'white', color: '#006d77', width: '100%', borderRadius: '9999px', fontWeight: 700 }}>
+              Become a Hero
+            </button>
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '2rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div style={{ color: '#006d77', fontSize: '1.5rem' }}>🏥</div>
+            <h4 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--foreground)' }}>Vet Care</h4>
+            <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
+              Directly cures common infections in dogs, emergency surgeries, and dental issues.
+            </p>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div style={{ color: '#006d77', fontSize: '1.5rem' }}>🏡</div>
+            <h4 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--foreground)' }}>Safe Havens</h4>
+            <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
+              Beds and blankets for 1/3 dogs in shelter, building our expansion sanctuaries.
+            </p>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div style={{ color: '#006d77', fontSize: '1.5rem' }}>🥣</div>
+            <h4 style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--foreground)' }}>Pure Nutrition</h4>
+            <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
+              Specific diet for senior rescues, and secure daily meals to prevent emaciation.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <style jsx global>{`
+        @media (max-width: 768px) {
+          .flex {
+            flex-direction: column;
+          }
+        }
+      `}</style>
     </div>
   );
 }

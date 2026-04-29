@@ -20,7 +20,7 @@ export default function WallOfLove() {
 
   const donors = [
     {
-      name: "Sarah Jenkins",
+      name: "Gwyneth Salarde",
       badge: "MONTHLY HERO",
       icon: "⭐",
       quote: "Seeing the progress of little Pip was all the motivation I needed. Happy to help such a wonderful sanctuary.",

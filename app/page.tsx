@@ -3,153 +3,196 @@ import Link from 'next/link';
 
 export default function Home() {
   return (
-    <div>
+    <div style={{ backgroundColor: '#fcfaf7', minHeight: '100vh', paddingBottom: '4rem' }}>
       {/* Hero Section */}
-      <section className="section container" style={{ paddingTop: '2rem' }}>
+      <section className="container" style={{ paddingTop: '4rem', paddingBottom: '6rem' }}>
         <div className="flex justify-between items-center" style={{ gap: '4rem', flexWrap: 'wrap' }}>
-          <div style={{ flex: '1 1 400px' }} className="animate-fade-in">
-            <span className="badge badge-green" style={{ marginBottom: '1.5rem' }}>Digital Sanctuary</span>
-            <h1 className="heading-xl" style={{ marginBottom: '1.5rem' }}>
-              Every wag tells a <br/><span className="text-italic-accent">story.</span>
+          
+          {/* Left Text */}
+          <div style={{ flex: '1 1 500px' }} className="animate-fade-in">
+            <span className="badge" style={{ backgroundColor: '#a4f0e4', color: '#006d77', marginBottom: '1.5rem', fontWeight: 600, padding: '0.4rem 1rem' }}>
+              ♥ Over 5,000 animals rescued this year
+            </span>
+            <h1 style={{ 
+              fontFamily: 'var(--font-heading)',
+              fontSize: '4.5rem', 
+              fontWeight: 800, 
+              lineHeight: 1.1, 
+              letterSpacing: '-0.02em',
+              color: 'var(--teal-800)',
+              marginBottom: '1.5rem'
+            }}>
+              Every life<br />deserves a<br />
+              <span style={{ color: '#c47012' }}>second</span> <span style={{ color: '#006d77' }}>story.</span>
             </h1>
-            <p className="text-muted" style={{ fontSize: '1.125rem', lineHeight: 1.6, marginBottom: '2rem', maxWidth: '400px' }}>
-              Welcome to a space where compassion meets digital innovation. We provide a safe haven for rescued souls while connecting them with hearts like yours.
+            <p className="text-muted" style={{ fontSize: '1.125rem', lineHeight: 1.6, marginBottom: '2.5rem', maxWidth: '450px' }}>
+              PetConnect connects compassionate donors with the world's most vulnerable animals. Your contribution provides medical care, nutrition, and the hope of a forever home.
             </p>
             <div className="flex items-center gap-4">
-              <Link href="/donation" className="btn btn-primary">
-                Help Us Feed the Hungry ♥
+              <Link href="/impact" className="btn" style={{ backgroundColor: '#ff9800', color: 'white', padding: '0.875rem 2rem' }}>
+                Start Your Impact
               </Link>
-              <Link href="/wall-of-love" className="btn btn-secondary">
-                Explore Stories
+              <Link href="/donation" className="btn" style={{ backgroundColor: '#006d77', color: 'white', padding: '0.875rem 2rem' }}>
+                Donate Now
               </Link>
             </div>
           </div>
-          <div style={{ flex: '1 1 400px' }} className="animate-fade-in delay-200">
-            <div style={{ position: 'relative', width: '100%', paddingBottom: '120%', borderRadius: '2rem', overflow: 'hidden' }}>
+          
+          {/* Right Image Container */}
+          <div style={{ flex: '1 1 500px', position: 'relative' }} className="animate-fade-in delay-200">
+            <div style={{ 
+              position: 'relative', 
+              width: '100%', 
+              paddingBottom: '100%', 
+              borderRadius: '2rem', 
+              overflow: 'hidden',
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.15)'
+            }}>
               <Image 
-                src="/images/home_sad_stray_puppy_1775824445730.png" 
-                alt="Sad stray puppy on concrete" 
+                src="/images/home_new_hero_dog.png" 
+                alt="Happy Golden Retriever" 
                 fill 
                 style={{ objectFit: 'cover' }}
+                sizes="(max-width: 768px) 100vw, 50vw"
                 priority
               />
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Impact Section */}
-      <section className="section" style={{ backgroundColor: 'var(--surface-alt)' }}>
-        <div className="container">
-          <h2 className="heading-md" style={{ marginBottom: '0.5rem' }}>Our Collective Impact</h2>
-          <p className="text-muted" style={{ marginBottom: '3rem' }}>Small actions lead to massive transformations in these lives.</p>
-          
-          <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
-            <div className="card">
-              <div className="badge badge-green" style={{ display: 'inline-flex', width: '2.5rem', height: '2.5rem', justifyContent: 'center', marginBottom: '1.5rem', borderRadius: '0.75rem' }}>🍴</div>
-              <div className="heading-lg" style={{ color: 'var(--primary)', marginBottom: '0.25rem' }}>12,450+</div>
-              <div className="text-muted" style={{ fontWeight: 600, marginBottom: '1.5rem' }}>Nutritious meals served this month</div>
-              <div style={{ height: '6px', background: 'var(--surface-alt)', borderRadius: '3px', overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: '76%', background: 'var(--primary)' }}></div>
-              </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>76% of our monthly goal achieved</div>
-            </div>
             
-            <div className="card card-dark flex flex-col justify-between">
-              <div>
-                <div className="badge badge-white" style={{ display: 'inline-flex', width: '2.5rem', height: '2.5rem', justifyContent: 'center', marginBottom: '1.5rem', borderRadius: '0.75rem', color: 'var(--primary)' }}>🏠</div>
-                <div className="heading-lg" style={{ marginBottom: '0.25rem' }}>842</div>
-                <div style={{ fontWeight: 600, marginBottom: '1.5rem' }}>Lives saved & rehomed in 2023</div>
+            {/* Pop-up Overlay */}
+            <div style={{
+              position: 'absolute',
+              bottom: '-1rem',
+              left: '-2rem',
+              backgroundColor: 'white',
+              padding: '1.5rem',
+              borderRadius: '1.25rem',
+              boxShadow: '0 10px 25px rgba(0,0,0,0.1)',
+              maxWidth: '300px',
+              zIndex: 10
+            }}>
+              <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#006d77', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.5rem' }}>
+                MARLOW'S JOURNEY
               </div>
-              <p style={{ fontSize: '0.875rem', opacity: 0.9, margin: 0, lineHeight: 1.5 }}>
-                Every adoption represents a family made whole and a soul given a second chance at happiness.
+              <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', lineHeight: 1.5, margin: 0 }}>
+                "Because of PetConnect, Marlow found a family who loves him after three years in the shelter."
               </p>
             </div>
-            
-            <div className="flex flex-col gap-6">
-              <div className="card flex items-center gap-4" style={{ padding: '1.5rem' }}>
-                <div className="badge" style={{ background: '#8c837a', color: 'white', width: '3rem', height: '3rem', display: 'flex', justifyContent: 'center', borderRadius: '50%' }}>+</div>
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '1.25rem' }}>24/7</div>
-                  <div className="text-muted" style={{ fontSize: '0.875rem' }}>Emergency medical support provided</div>
-                </div>
-              </div>
-              
-              <div className="card flex items-center gap-4" style={{ padding: '1.5rem', flex: 1 }}>
-                <div style={{ display: 'flex' }}>
-                   {/* Avatar placeholders using CSS styling */}
-                   <div style={{ width: '2.5rem', height: '2.5rem', borderRadius: '50%', background: '#ffc107', border: '2px solid white', zIndex: 3, position: 'relative' }}></div>
-                   <div style={{ width: '2.5rem', height: '2.5rem', borderRadius: '50%', background: '#4caf50', border: '2px solid white', marginLeft: '-1rem', zIndex: 2, position: 'relative' }}></div>
-                   <div style={{ width: '2.5rem', height: '2.5rem', borderRadius: '50%', background: '#f44336', border: '2px solid white', marginLeft: '-1rem', zIndex: 1, position: 'relative' }}></div>
-                </div>
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '1.125rem' }}>Join 1,200+ Supporters</div>
-                  <div className="text-muted" style={{ fontSize: '0.875rem' }}>Be part of the sanctuary network.</div>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>
 
-      {/* Stories Section */}
-      <section className="section container">
-        <div className="flex justify-between items-end" style={{ marginBottom: '3rem', flexWrap: 'wrap', gap: '1rem' }}>
-          <div>
-            <h2 className="heading-md" style={{ marginBottom: '0.5rem' }}>
-              Success Stories from the <br/><span className="text-italic-accent">Wall of Love</span>
-            </h2>
-            <p className="text-muted">Witness the transformation of our residents from hopeless to home-bound.</p>
-          </div>
-          <Link href="/wall-of-love" style={{ color: 'var(--primary)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            View All Stories ➔
-          </Link>
-        </div>
-        
-        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '2rem' }}>
-          <div>
-            <div style={{ position: 'relative', width: '100%', paddingBottom: '60%', borderRadius: '1.5rem', overflow: 'hidden', marginBottom: '1.5rem' }}>
-              <span className="badge badge-white" style={{ position: 'absolute', top: '1rem', left: '1rem', zIndex: 10 }}>Adopted</span>
-              <Image src="/images/home_cat_barnaby_1775815092551.png" alt="Barnaby the cat" fill style={{ objectFit: 'cover' }} />
-            </div>
-            <h3 className="heading-sm" style={{ marginBottom: '1rem' }}>Barnaby's Journey: From the Streets to the Sofa</h3>
-            <p className="text-muted" style={{ lineHeight: 1.6, marginBottom: '1.5rem' }}>
-              Found in an alleyway with tattered ears and a weary heart, Barnaby needed more than just food. He needed to trust again. Today, he's the king of a cozy living room in Bristol.
-            </p>
-            <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.05em', borderTop: '1px solid var(--border)', paddingTop: '1rem' }}>STORY BY SARAH. M</div>
-          </div>
+      {/* Mission Pillars Section */}
+      <section className="container" style={{ paddingBottom: '6rem' }}>
+        <h2 style={{ fontSize: '2rem', fontFamily: 'var(--font-heading)', color: '#006d77', fontWeight: 700, marginBottom: '0.5rem' }}>
+          Our Mission Pillars
+        </h2>
+        <p className="text-muted" style={{ marginBottom: '3rem', maxWidth: '500px', lineHeight: 1.5 }}>
+          We focus on three primary avenues to ensure every animal gets the care they need before finding their permanent family.
+        </p>
+
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(12, 1fr)', gap: '1.5rem' }}>
           
-          <div>
-            <div style={{ position: 'relative', width: '100%', paddingBottom: '60%', borderRadius: '1.5rem', overflow: 'hidden', marginBottom: '1.5rem' }}>
-              <span className="badge badge-white" style={{ position: 'absolute', top: '1rem', left: '1rem', zIndex: 10 }}>Success</span>
-              {/* placeholder image fallback if lunar wasn't generated */}
-              <div style={{ width: '100%', height: '100%', position: 'absolute', top: 0, left: 0, background: '#e0d8cc' }}>
-                 <Image src="/images/impact_hero_hug_1775815028143.png" alt="Luna the dog" fill style={{ objectFit: 'cover' }} />
+          {/* Card 1: Immediate Medical Relief */}
+          <div style={{ gridColumn: 'span 8', backgroundColor: 'white', borderRadius: '1.5rem', padding: '3rem', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+            <div style={{ width: '3rem', height: '3rem', backgroundColor: '#ffd7d7', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#d32f2f', marginBottom: '1.5rem' }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 4H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"></path><path d="M12 9v6"></path><path d="M9 12h6"></path></svg>
+            </div>
+            <h3 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '1rem', color: 'var(--foreground)' }}>Immediate Medical Relief</h3>
+            <p className="text-muted" style={{ lineHeight: 1.6, marginBottom: '2rem', maxWidth: '400px' }}>
+              From emergency surgeries to specialized rehabilitative therapy, we ensure no animal is denied care due to funding.
+            </p>
+            <Link href="/impact" style={{ color: '#006d77', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              View Urgent Cases →
+            </Link>
+          </div>
+
+          {/* Card 2: Global Support Network */}
+          <div style={{ gridColumn: 'span 4', backgroundColor: '#006d77', borderRadius: '1.5rem', padding: '2.5rem', color: 'white', display: 'flex', flexDirection: 'column' }}>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.75rem' }}>Global Support Network</h3>
+            <p style={{ fontSize: '0.875rem', opacity: 0.9, lineHeight: 1.5, marginBottom: '1.5rem' }}>
+              Connecting 450+ shelters worldwide with local and international donors.
+            </p>
+            <div style={{ position: 'relative', flex: 1, minHeight: '140px', borderRadius: '1rem', overflow: 'hidden' }}>
+              <Image src="/images/impact_hero_hug_1775815028143.png" alt="People with dog" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+            </div>
+          </div>
+
+          {/* Card 3: 100% Direct Impact */}
+          <div style={{ gridColumn: 'span 4', backgroundColor: '#004d55', borderRadius: '1.5rem', padding: '2.5rem', color: 'white', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+            <h3 style={{ fontSize: '2.5rem', fontWeight: 800, marginBottom: '0.25rem' }}>100%</h3>
+            <p style={{ fontWeight: 700, marginBottom: '1rem' }}>Direct Impact</p>
+            <p style={{ fontSize: '0.875rem', opacity: 0.8, lineHeight: 1.5, margin: 0 }}>
+              Every penny donated goes directly to the care of the animal you choose to support. Administrative costs are covered by corporate partners.
+            </p>
+          </div>
+
+          {/* Card 4: Transforming Stories */}
+          <div style={{ gridColumn: 'span 8', backgroundColor: '#e9e7e4', borderRadius: '1.5rem', display: 'flex', overflow: 'hidden' }}>
+            <div style={{ flex: 1, padding: '3rem', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+              <h3 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '1rem', color: '#006d77' }}>Transforming Stories</h3>
+              <p className="text-muted" style={{ lineHeight: 1.5, marginBottom: '2rem' }}>
+                Read the latest adoption stories and see the tangible impact your donations make every single day.
+              </p>
+              <div>
+                <Link href="/wall-of-love" className="btn" style={{ backgroundColor: 'white', color: '#006d77', fontWeight: 600, padding: '0.75rem 1.5rem' }}>
+                  Read Journal
+                </Link>
               </div>
             </div>
-            <h3 className="heading-sm" style={{ marginBottom: '1rem' }}>Luna & The Art of Healing</h3>
-            <p className="text-muted" style={{ lineHeight: 1.6, marginBottom: '1.5rem' }}>
-              Luna arrived with severe anxiety and a fear of the outdoors. Through our patience-first training program, she learned that the world isn't a scary place, just an playground waiting to happen.
-            </p>
-            <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.05em', borderTop: '1px solid var(--border)', paddingTop: '1rem' }}>STORY BY DAVID L.</div>
+            <div style={{ width: '40%', position: 'relative' }}>
+              <Image src="/images/home_cat_barnaby_1775815092551.png" alt="Cat in window" fill style={{ objectFit: 'cover' }} sizes="(max-width: 768px) 100vw, 33vw" />
+            </div>
           </div>
+
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="section container text-center">
-        <div className="card" style={{ padding: '4rem 2rem', background: 'linear-gradient(to bottom, #f3f0ec, #fdfaf7)' }}>
-          <h2 className="heading-md" style={{ marginBottom: '1.5rem' }}>Ready to make a<br/>difference?</h2>
-          <p className="text-muted" style={{ maxWidth: '600px', margin: '0 auto 3rem', lineHeight: 1.6 }}>
-            Your support provides medical care, warm beds, and high-quality meals to animals who have nowhere else to go. Join our mission today.
-          </p>
-          <div className="flex justify-center flex-wrap gap-4">
-            <Link href="/donation" className="btn" style={{ background: '#7e8a75', color: 'white' }}>₱500 Feeds 3 Pets</Link>
-            <Link href="/donation" className="btn btn-primary">₱1,250 Monthly Guardian</Link>
-            <Link href="/donation" className="btn" style={{ background: '#7e8a75', color: 'white' }}>₱2,500 Emergency Care</Link>
+      {/* Make a Difference Today */}
+      <section className="container" style={{ paddingBottom: '4rem', textAlign: 'center' }}>
+        <h2 style={{ fontSize: '2.5rem', fontFamily: 'var(--font-heading)', color: '#006d77', fontWeight: 700, marginBottom: '1rem' }}>
+          Make a Difference Today
+        </h2>
+        <p className="text-muted" style={{ marginBottom: '3rem', maxWidth: '600px', margin: '0 auto 3rem', lineHeight: 1.5 }}>
+          Small actions lead to big changes. Choose how you want to help us save more lives.
+        </p>
+
+        <div className="flex justify-center flex-wrap gap-4" style={{ marginBottom: '2rem' }}>
+          
+          {/* Option ₱750 */}
+          <div style={{ backgroundColor: 'white', padding: '3rem 2.5rem', borderRadius: '1.5rem', boxShadow: '0 10px 30px rgba(0,0,0,0.03)', minWidth: '280px' }}>
+            <div style={{ fontSize: '2rem', fontWeight: 800, color: '#006d77', marginBottom: '0.25rem' }}>₱750</div>
+            <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginBottom: '2.5rem' }}>Week of Nutrition</div>
+            <Link href="/donation?amount=750" className="btn" style={{ width: '100%', border: '1px solid #006d77', color: '#006d77', backgroundColor: 'transparent' }}>
+              Select
+            </Link>
           </div>
+
+          {/* Option ₱2,500 (Main) */}
+          <div style={{ backgroundColor: '#006d77', padding: '3rem 2.5rem', borderRadius: '1.5rem', boxShadow: '0 15px 40px rgba(0,109,119,0.2)', minWidth: '280px', transform: 'scale(1.05)', zIndex: 2, color: 'white' }}>
+            <div style={{ fontSize: '2rem', fontWeight: 800, marginBottom: '0.25rem' }}>₱2,500</div>
+            <div style={{ fontSize: '0.875rem', opacity: 0.9, marginBottom: '2.5rem' }}>Vaccination Pack</div>
+            <Link href="/donation?amount=2500" className="btn" style={{ width: '100%', backgroundColor: '#ff9800', color: 'white', border: 'none' }}>
+              Most Popular
+            </Link>
+          </div>
+
+          {/* Option ₱5,000 */}
+          <div style={{ backgroundColor: 'white', padding: '3rem 2.5rem', borderRadius: '1.5rem', boxShadow: '0 10px 30px rgba(0,0,0,0.03)', minWidth: '280px' }}>
+            <div style={{ fontSize: '2rem', fontWeight: 800, color: '#006d77', marginBottom: '0.25rem' }}>₱5,000</div>
+            <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)', marginBottom: '2.5rem' }}>Emergency Surgery</div>
+            <Link href="/donation?amount=5000" className="btn" style={{ width: '100%', border: '1px solid #006d77', color: '#006d77', backgroundColor: 'transparent' }}>
+              Select
+            </Link>
+          </div>
+
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', color: '#006d77', fontSize: '0.875rem', fontWeight: 600 }}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          Secure encrypted payments via PetConnect Trust™
         </div>
       </section>
+
     </div>
   );
 }

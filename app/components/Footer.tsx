@@ -5,11 +5,11 @@ export default function Footer() {
     <footer className="footer">
       <div className="container footer-content">
         <div>
-          <Link href="/" className="logo" style={{ fontSize: '1.25rem' }}>
+          <Link href="/" className="logo" style={{ fontSize: '1.25rem', color: 'var(--teal-700)' }}>
             PetConnect
           </Link>
           <p className="text-muted" style={{ fontSize: '0.875rem', marginTop: '0.5rem' }}>
-            © 2024 PetConnect Digital Sanctuary. All rights reserved.
+            © 2024 PetConnect Sanctuary. Every life deserves a story.
           </p>
         </div>
         <div className="footer-links">
